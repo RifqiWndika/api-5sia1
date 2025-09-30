@@ -21,8 +21,14 @@ use App\Http\Controllers\ProductController;
 Route::get('/products/semuanya', [ProductController::class, 'index']);
 // 2. Cari produk tersedia berdasarkan nama
 Route::get('/products/cari', [ProductController::class, 'search']);
-
-
+// Untuk Menambah product
+Route::post('/products/tambah', [ProductController::class, 'store']);
+// Untuk Mengubah product
+Route::put('/products/ubah/{id}', [ProductController::class, 'update']);
+// Untuk Menghapus data
+Route::delete('/products/hapus/{id}', [ProductController::class, 'destroy']);
+// Untuk Menampilkan data
+Route::get('/products/tampilkan/{id}', [ProductController::class, 'show']);
 
 
 

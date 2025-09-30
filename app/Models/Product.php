@@ -11,8 +11,17 @@ use Illuminate\Support\Facades\Storage;
 class Product extends Model
 {
     use HasFactory;
+    protected $fillable = [
+        'user_id',
+        'name',
+        'image_path',
+        'stock',
+        'price',
+        'description',
+    ];
+
     // izinkan semua kolom diisi secara massal (mass assignment)
-    protected $guarded = [];
+    // protected $guarded = [];
 
     // format data saat dipangil
     protected $casts = [

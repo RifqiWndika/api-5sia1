@@ -79,15 +79,57 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        try {
+            $validate = $request->validate([
+                'user_id'     => 'nullable|exists:users,id',
+                'name'        => 'required|string|max:255',
+                'image_path'  => 'nullable|string',
+                'stock'       => 'required|integer',
+                'price'       => 'required|numeric',
+                'description' => 'required|string',
+            ], 
+            [
+                'name.required'   => 'Nama produk jangan dikosongkan',
+                'price.required'  => 'Harga wajib diisi',
+                'price.numeric'   => 'Harga harus berupa angka',
+                'stock.required'  => 'Stok wajib diisi',
+                'stock.integer'   => 'Stok harus berupa angka'
+            ]);
+
+            $product = Product::create($validate);
+
+            return response()->json([
+                'status' => 'Sukses',
+                'data'   => $product
+            ]);
+
+        } catch (ValidationException $ex) {
+            return response()->json([
+                'pesan' => 'Gagal!',
+                'data'  => $ex->getMessage(),
+            ]);
+        }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Product $product)
+    public function show($id)
     {
-        //
+        try {
+            // cari produk berdasarkan id
+            $product = Product::with('user')->findOrFail($id);
+
+            return response()->json([
+                'status' => 'Product ini ada!',
+                'data'   => $product
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'Gagal',
+                'pesan'  => 'Produk dengan ID ' . $id . ' tidak ditemukan',
+            ], 404);
+        }
     }
 
     /**
@@ -101,16 +143,64 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Product $product)
+    public function update(Request $r, $id)
     {
-        //
+        try {
+        // untuk mencari produk berdasarkan id
+        $product = Product::findOrFail($id);
+        
+        $validate = $r->validate([
+            'name'        => 'string|max:22',
+            'price'       => 'numeric|min:0',
+            'image_path'  => 'nullable|string',
+            'stock'       => 'integer|min:0',
+            'description' => 'nullable|string',
+        ]);
+            $product->update([
+            'name'        => $data['name']        ?? $product->name,
+            'price'       => $data['price']       ?? $product->price,
+            'image_path'  => $data['image_path']  ?? $product->image_path,
+            'stock'       => $data['stock']       ?? $product->stock,
+            'description' => $data['description'] ?? $product->description,
+        ]);
+        $product->update(array_filter($validate, function ($value) {
+            return $value !==null;
+        }));
+
+        return response()->json([
+            'status' => 'Produk Berhasil Diubah',
+        ]);
+
+    } catch (ValidationException $ex) {
+        return response()->json([
+            'pesan' => 'Gagal Mengubah Data',
+            'error'  => $ex->validator->errors(),
+        ]);
+    }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $product)
+    public function destroy($id)
     {
-        //
+        try {
+        // Cari produk berdasarkan id
+        $product = Product::findOrFail($id);
+
+        // Hapus produk
+        $product->delete();
+
+        return response()->json([
+            'status'  => 'Sukses',
+            'message' => 'Produk berhasil dihapus',
+        ]);
+
+    } catch (\Exception $ex) {
+        return response()->json([
+            'status' => 'Gagal',
+            'error'  => $ex->getMessage()
+        ], 404);
+    }
     }
 }
